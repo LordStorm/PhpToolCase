@@ -71,7 +71,7 @@ class Connector {
 		$this->setServerEncoding(ini_get('mbstring.internal_encoding') ? : self::CLIENT_ENCODING);
 	}
 
-	private final function __clone() {
+	private function __clone() {
 	}
 
 	/**
@@ -86,7 +86,7 @@ class Connector {
 	 * Notify clients that there is active PHP Console on server & check if there is request from client with active PHP Console
 	 * @throws \Exception
 	 */
-	private final function initConnection() {
+	private function initConnection() {
 		if($this->isCliMode()) {
 			return;
 		}
@@ -112,7 +112,7 @@ class Connector {
 	 * @return Client|null
 	 * @throws \Exception
 	 */
-	private final function initClient() {
+	private function initClient() {
 		if(isset($_COOKIE[self::CLIENT_INFO_COOKIE])) {
 			$clientData = @json_decode(base64_decode($_COOKIE[self::CLIENT_INFO_COOKIE], true), true);
 			if(!$clientData) {
@@ -131,9 +131,9 @@ class Connector {
 	 * Notify clients that there is active PHP Console on server
 	 * @throws \Exception
 	 */
-	private final function initServerCookie() {
+	private function initServerCookie() {
 		if(!isset($_COOKIE[self::SERVER_COOKIE]) || $_COOKIE[self::SERVER_COOKIE] != self::SERVER_PROTOCOL) {
-			$isSuccess = setcookie(self::SERVER_COOKIE, self::SERVER_PROTOCOL, null, '/');
+			$isSuccess = setcookie(self::SERVER_COOKIE, (string) self::SERVER_PROTOCOL, 0, '/');
 			if(!$isSuccess) {
 				throw new \Exception('Unable to set PHP Console server cookie');
 			}
@@ -320,7 +320,7 @@ class Connector {
 	 * @throws \Exception
 	 */
 	protected function jsonEncode($var) {
-		return json_encode($var, defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : null);
+		return json_encode($var, defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : 0);
 	}
 
 	/**
@@ -339,7 +339,7 @@ class Connector {
 	 * @param null $key
 	 * @param array $args
 	 */
-	protected function convertWalkRecursiveItemEncoding(&$string, $key = null, array $args) {
+	protected function convertWalkRecursiveItemEncoding(&$string, $key, array $args) {
 		$this->convertEncoding($string, $args[0], $args[1]);
 	}
 
@@ -363,7 +363,7 @@ class Connector {
 				$string = @iconv($fromEncoding, $toEncoding . '//IGNORE', $string) ? : $string;
 			}
 			if(!$string && $toEncoding == 'UTF-8') {
-				$string = utf8_encode($string);
+				$string = $isMbString ? mb_convert_encoding($string, 'UTF-8', 'ISO-8859-1') : $string;
 			}
 		}
 	}
@@ -439,7 +439,7 @@ class Connector {
 	 * Send response data to client
 	 * @throws \Exception
 	 */
-	private final function proceedResponsePackage() {
+	private function proceedResponsePackage() {
 		if($this->isActiveClient()) {
 			$response = new Response();
 			$response->isSslOnlyMode = $this->isSslOnlyMode;
@@ -494,7 +494,7 @@ class Connector {
 	/**
 	 * Check if there is postponed response request and dispatch it
 	 */
-	private final function listenGetPostponedResponse() {
+	private function listenGetPostponedResponse() {
 		if(isset($_POST[self::POST_VAR_NAME]['getPostponedResponse'])) {
 			header('Content-Type: application/json; charset=' . self::CLIENT_ENCODING);
 			echo $this->getPostponedResponse($_POST[self::POST_VAR_NAME]['getPostponedResponse']);

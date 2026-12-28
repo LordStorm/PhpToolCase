@@ -49,7 +49,7 @@ class Handler {
 		$this->connector = Connector::getInstance();
 	}
 
-	private final function __clone() {
+	private function __clone() {
 	}
 
 	/**
